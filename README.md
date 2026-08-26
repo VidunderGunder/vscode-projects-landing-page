@@ -112,7 +112,7 @@ Plain JavaScript, no build step and no dependencies. Clone it and symlink it int
 extensions folder:
 
 ```bash
-ln -sfn "$PWD" ~/.vscode/extensions/VidunderGunder.projects-landing-page
+ln -sfn "$PWD" ~/.vscode/extensions/KristianKramas.projects-landing-page
 ```
 
 Then run **Developer: Reload Window**. To iterate on the page itself without reloading:

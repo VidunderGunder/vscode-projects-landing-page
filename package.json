@@ -3,20 +3,20 @@
   "displayName": "Projects Landing Page",
   "description": "A landing page for VS Code: every project you have, with its language and git state, in place of the empty start screen.",
   "version": "0.1.0",
-  "publisher": "VidunderGunder",
+  "publisher": "KristianKramas",
   "license": "MIT",
   "icon": "media/icon.png",
   "galleryBanner": {
     "color": "#1f2430",
     "theme": "dark"
   },
-  "homepage": "https://github.com/VidunderGunder/vscode-code-projects#readme",
+  "homepage": "https://github.com/VidunderGunder/vscode-projects-landing-page#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/VidunderGunder/vscode-code-projects.git"
+    "url": "https://github.com/VidunderGunder/vscode-projects-landing-page.git"
   },
   "bugs": {
-    "url": "https://github.com/VidunderGunder/vscode-code-projects/issues"
+    "url": "https://github.com/VidunderGunder/vscode-projects-landing-page/issues"
   },
   "keywords": [
     "landing page",

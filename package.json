@@ -1,0 +1,147 @@
+{
+  "name": "projects-landing-page",
+  "displayName": "Projects Landing Page",
+  "description": "A landing page for VS Code: every project you have, with its language and git state, in place of the empty start screen.",
+  "version": "0.1.0",
+  "publisher": "VidunderGunder",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#1f2430",
+    "theme": "dark"
+  },
+  "homepage": "https://github.com/VidunderGunder/vscode-code-projects#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/VidunderGunder/vscode-code-projects.git"
+  },
+  "bugs": {
+    "url": "https://github.com/VidunderGunder/vscode-code-projects/issues"
+  },
+  "keywords": [
+    "landing page",
+    "start page",
+    "home page",
+    "welcome page",
+    "dashboard",
+    "projects",
+    "start screen",
+    "workspace switcher",
+    "recent projects",
+    "git status"
+  ],
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "extensionKind": [
+    "workspace",
+    "ui"
+  ],
+  "capabilities": {
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "Projects are read from the local file system."
+    },
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "The dashboard runs git in the folders it scans, so it waits until the window is trusted."
+    }
+  },
+  "activationEvents": [
+    "*"
+  ],
+  "main": "./extension.js",
+  "scripts": {
+    "test": "bun test",
+    "preview": "bun dev/preview.js",
+    "package": "bunx @vscode/vsce package",
+    "publish": "bunx @vscode/vsce publish"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "codeProjects.open",
+        "title": "Open Landing Page",
+        "category": "Projects"
+      },
+      {
+        "command": "codeProjects.refresh",
+        "title": "Rescan Projects",
+        "category": "Projects"
+      },
+      {
+        "command": "codeProjects.create",
+        "title": "New Project",
+        "category": "Projects"
+      },
+      {
+        "command": "codeProjects.chooseRoots",
+        "title": "Change Projects Folder",
+        "category": "Projects"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "codeProjects.open",
+        "key": "ctrl+alt+p",
+        "mac": "cmd+alt+p"
+      }
+    ],
+    "configuration": {
+      "title": "Projects Landing Page",
+      "properties": {
+        "codeProjects.roots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Folders to scan for projects, such as `~/Code`. Leave empty and the dashboard finds the folder your projects are already in the first time it opens. Each entry is scanned one level deep, and two levels deep for folders that only group other projects."
+        },
+        "codeProjects.templates": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "required": [
+              "url"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Shown in the template picker."
+              },
+              "url": {
+                "type": "string",
+                "description": "Git URL to clone."
+              },
+              "description": {
+                "type": "string",
+                "description": "Optional one-liner for the picker."
+              }
+            }
+          },
+          "markdownDescription": "Repositories offered by **New project**, alongside an empty project and a one-off clone. Each is cloned without its history into a fresh git repository.\n\n```json\n[{ \"name\": \"React\", \"url\": \"https://github.com/owner/react-template\", \"description\": \"Vite + Tailwind\" }]\n```"
+        },
+        "codeProjects.openOnStartup": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the dashboard when a window starts with no editors open."
+        },
+        "codeProjects.replaceEmptyEditor": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the dashboard instead of the empty-editor watermark whenever the last editor is closed."
+        },
+        "codeProjects.onlyWhenNoFolderOpen": {
+          "type": "boolean",
+          "default": true,
+          "description": "Only open the dashboard automatically in windows that have no folder or workspace open."
+        }
+      }
+    }
+  }
+}

@@ -107,6 +107,7 @@ test('a page with nothing to show says so, and locks itself down', () => {
 // --- the extension ----------------------------------------------------------
 
 const settings = { roots: [], templates: [], openOnStartup: true, replaceEmptyEditor: true, onlyWhenNoFolderOpen: true };
+const workbench = { startupEditor: { defaultValue: 'welcomePage' } };
 const executed = [];
 const errors = [];
 const posted = [];
@@ -123,7 +124,10 @@ const vscode = {
   ProgressLocation: { Notification: 15 },
   workspace: {
     workspaceFolders: undefined,
-    getConfiguration: () => ({
+    getConfiguration: (section) => (section === 'workbench' ? {
+      inspect: (key) => workbench[key],
+      update: async (key, value) => { workbench[key].globalValue = value; },
+    } : {
       get: (key, fallback) => (settings[key] === undefined ? fallback : settings[key]),
       update: async (key, value) => { settings[key] = value; },
     }),
@@ -131,7 +135,7 @@ const vscode = {
     fs: { delete: async () => {} },
   },
   window: {
-    tabGroups: { all: [{ tabs: [] }], onDidChangeTabs: () => ({ dispose() {} }) },
+    tabGroups: { all: [{ tabs: [] }], onDidChangeTabs: () => ({ dispose() {} }), close: async () => {} },
     createWebviewPanel: () => ({
       webview: {
         cspSource: 'vscode-webview://x',
@@ -163,19 +167,35 @@ const vscode = {
 const commands = {};
 mock.module('vscode', () => ({ ...vscode, default: vscode }));
 
+let host;
+
 test('activating registers the commands and paints the page', () => {
   settings.roots = [fixture];
-  const context = {
+  host = {
     subscriptions: [],
     extensionUri: { fsPath: ROOT },
     globalStorageUri: { fsPath: path.join(fixture, '.storage') },
     globalState: { values: {}, get(key) { return this.values[key]; }, async update(key, value) { this.values[key] = value; } },
   };
-  require(path.join(ROOT, 'extension.js')).activate(context);
+  require(path.join(ROOT, 'extension.js')).activate(host);
   expect(Object.keys(commands).sort()).toEqual(
     ['codeProjects.chooseRoots', 'codeProjects.create', 'codeProjects.open', 'codeProjects.refresh']);
   expect(html).toContain('<title>Projects</title>');
   expect(html).toContain('Content-Security-Policy');
+});
+
+// --- taking the startup editor ----------------------------------------------
+
+test("VS Code's welcome page is turned off, so the window is the dashboard's to take", async () => {
+  await Bun.sleep(0);
+  expect(workbench.startupEditor.globalValue).toBe('none');
+});
+
+test('turning the welcome page back on is a choice, and is left alone', async () => {
+  workbench.startupEditor.globalValue = 'welcomePage';
+  require(path.join(ROOT, 'extension.js')).activate(host);
+  await Bun.sleep(0);
+  expect(workbench.startupEditor.globalValue).toBe('welcomePage');
 });
 
 test('the page is answered with the projects it asked for', async () => {

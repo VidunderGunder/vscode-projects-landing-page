@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+- Take the startup editor. VS Code opens its own welcome page by default, which counts as an
+  open editor, so on a fresh install the dashboard never got the empty window. The first run
+  now turns the welcome page off and takes the window it was already in - and says so, with
+  an `Undo`. It asks once; the setting is yours after that.
+
 ## 0.1.0
 
 First release.

@@ -13,6 +13,12 @@ folder your projects are already in - `~/Code`, `~/Projects`, `~/Developer`, `~/
 `~/repos`, `~/Documents/GitHub` and the other usual places - and uses it. If more than one
 of them holds projects, the page asks which one; if none do, it asks you to pick a folder.
 
+VS Code's own welcome page would otherwise be sitting in that window already, and a window
+with a tab in it is not an empty one, so the first run turns the welcome page off
+(`workbench.startupEditor`) and takes the window it was in. It says so when it does, with an
+`Undo` if you would rather keep it, and it only ever asks for that window once - turn the
+welcome page back on afterwards and it stays on.
+
 That is the whole setup. The folder name next to the project count is a button, so you can
 change or add folders later without going near a settings file.
 

@@ -17,6 +17,12 @@ const ICON_THEME_ID = 'PKief.material-icon-theme';
 // the folder the dashboard suggested. It stops the next window from guessing again.
 const ROOTS_CHOSEN = 'codeProjects.rootsChosen';
 
+// VS Code opens its own welcome page by default, and that counts as an editor, so on
+// a fresh install it takes the empty window before the dashboard can. It is turned off
+// once, the first time the extension runs; set back afterwards it is left alone.
+const STARTUP_CLAIMED = 'codeProjects.startupClaimed';
+const WELCOME_EDITORS = new Set(['welcomePage', 'welcomePageInEmptyWorkbench']);
+
 // Every platform names the file manager and the undo bin differently.
 const REVEAL_LABEL = process.platform === 'darwin' ? 'Reveal in Finder'
   : process.platform === 'win32' ? 'Reveal in File Explorer' : 'Open containing folder';
@@ -591,6 +597,59 @@ function autoOpenAllowed() {
   return !(config().get('onlyWhenNoFolderOpen', true) && folderOpen());
 }
 
+/**
+ * The one piece of setup the dashboard cannot do from its own settings: while VS Code's
+ * welcome page is the startup editor, every window opens with a tab already in it and the
+ * dashboard never gets its turn. Turn it off the first time the extension runs, say so,
+ * and offer it back - after that the setting is the user's, whatever they have made of it.
+ */
+async function claimStartup() {
+  if (!context || context.globalState.get(STARTUP_CLAIMED)) return false;
+  await context.globalState.update(STARTUP_CLAIMED, true);
+  const setting = vscode.workspace.getConfiguration('workbench').inspect('startupEditor') || {};
+  const was = setting.globalValue === undefined ? setting.defaultValue : setting.globalValue;
+  if (!WELCOME_EDITORS.has(was)) return false;
+  try {
+    await vscode.workspace.getConfiguration('workbench')
+      .update('startupEditor', 'none', vscode.ConfigurationTarget.Global);
+  } catch {
+    return false;
+  }
+  Promise.resolve(vscode.window.showInformationMessage(
+    "VS Code's welcome page is off, so windows open on your projects instead.", 'Undo',
+  )).then((choice) => {
+    if (!choice) return;
+    // Undo restores what was there, which for a default install is no setting at all.
+    return vscode.workspace.getConfiguration('workbench')
+      .update('startupEditor', setting.globalValue, vscode.ConfigurationTarget.Global);
+  }, () => {});
+  return true;
+}
+
+/** VS Code's own pages - the welcome page, a walkthrough - which the dashboard may replace. */
+const isHostPage = (tab) => !tab.isDirty && !tab.isPinned && (!tab.input
+  || (typeof tab.input.viewType === 'string' && /walkthrough|gettingstarted|welcome/i.test(tab.input.viewType)));
+
+/**
+ * The window the extension was installed into is still showing the welcome page, and
+ * turning the setting off does nothing for a page that is already open. Take the window
+ * as well - but only while it holds nothing else, so a window with work in it is left be.
+ * The page can take a moment to restore, so watch for it rather than looking once.
+ */
+function replaceWelcomePage() {
+  const take = () => {
+    const tabs = vscode.window.tabGroups.all.flatMap((group) => group.tabs).filter((tab) => !isDashboardTab(tab));
+    if (!tabs.length || !tabs.every(isHostPage)) return false;
+    Promise.resolve(vscode.window.tabGroups.close(tabs, false))
+      .then(() => { if (!panel) openDashboard(); }, () => {});
+    return true;
+  };
+  if (take()) return;
+  const watch = vscode.window.tabGroups.onDidChangeTabs(() => { if (take()) watch.dispose(); });
+  setTimeout(() => watch.dispose(), 3000);
+  context.subscriptions.push(watch);
+}
+
 /** Language and framework marks come from the Material Icon Theme when it is installed. */
 function syncIconTheme() {
   const theme = vscode.extensions.getExtension(ICON_THEME_ID);
@@ -627,8 +686,9 @@ function activate(extensionContext) {
     if (noEditorsOpen()) setTimeout(() => { if (noEditorsOpen() && !panel) openDashboard(); }, 60);
   }));
 
-  if (config().get('openOnStartup', true) && autoOpenAllowed() && noEditorsOpen()) {
-    context.subscriptions.push(autoOpen());
+  if (config().get('openOnStartup', true)) {
+    if (autoOpenAllowed() && noEditorsOpen()) context.subscriptions.push(autoOpen());
+    claimStartup().then((claimed) => { if (claimed && autoOpenAllowed()) replaceWelcomePage(); }, () => {});
   }
 
   // Keep the cache warm so the page paints instantly when it is opened.

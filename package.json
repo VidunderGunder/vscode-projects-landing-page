@@ -2,7 +2,7 @@
   "name": "projects-landing-page",
   "displayName": "Projects Landing Page",
   "description": "A landing page for VS Code: every project you have, with its language and git state, in place of the empty start screen.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "KristianKramas",
   "license": "MIT",
   "icon": "media/icon.png",
